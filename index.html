@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CPP-B級 問題演習</title>
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CPP-B級">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --line:#334155;
+    --text:#e2e8f0; --muted:#94a3b8; --accent:#3b82f6; --accent2:#2563eb;
+    --ok:#22c55e; --okbg:#14331f; --ng:#ef4444; --ngbg:#3a1818;
+    --gold:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",-apple-system,"Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
+       background:var(--bg);color:var(--text);line-height:1.6;-webkit-text-size-adjust:100%}
+  .wrap{max-width:780px;margin:0 auto;
+        padding:calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+  h1{font-size:20px;margin:6px 0 2px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+  button{font-family:inherit;cursor:pointer}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:600}
+  .btn:hover{background:var(--accent2)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+  .btn.ghost:hover{background:var(--panel2)}
+  .btn.block{display:block;width:100%}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row.between{justify-content:space-between;align-items:center}
+  /* menu */
+  .chaplist{display:grid;grid-template-columns:1fr;gap:8px}
+  .chap{display:flex;justify-content:space-between;align-items:center;gap:10px;
+        background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-align:left;color:var(--text);width:100%}
+  .chap:hover{border-color:var(--accent)}
+  .chap .nm{font-weight:600}
+  .chap .meta{font-size:12px;color:var(--muted)}
+  .bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+  .bar > i{display:block;height:100%;background:var(--ok)}
+  .modeRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+  /* quiz */
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:var(--muted)}
+  .pbar{height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin-bottom:14px}
+  .pbar > i{display:block;height:100%;background:var(--accent);transition:width .2s}
+  .qmeta{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .qtext{font-size:16px;font-weight:600;margin-bottom:14px;white-space:pre-wrap}
+  .choice{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;
+          background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:9px;color:var(--text);font-size:15px}
+  .choice:hover:not(:disabled){border-color:var(--accent)}
+  .choice .lab{font-weight:700;flex:0 0 auto;width:22px;color:var(--muted)}
+  .choice.correct{background:var(--okbg);border-color:var(--ok)}
+  .choice.wrong{background:var(--ngbg);border-color:var(--ng)}
+  .choice:disabled{cursor:default;opacity:1}
+  .feedback{border-radius:10px;padding:14px;margin-top:6px;font-size:14px;white-space:pre-wrap}
+  .feedback.ok{background:var(--okbg);border:1px solid var(--ok)}
+  .feedback.ng{background:var(--ngbg);border:1px solid var(--ng)}
+  .feedback .ttl{font-weight:700;margin-bottom:6px}
+  .flagbtn{background:none;border:none;font-size:20px;color:var(--muted);padding:0}
+  .flagbtn.on{color:var(--gold)}
+  /* result */
+  .score{font-size:46px;font-weight:800;text-align:center;margin:4px 0}
+  .scoreSub{text-align:center;color:var(--muted);margin-bottom:14px}
+  .statgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin-bottom:14px}
+  .statgrid .n{font-size:22px;font-weight:700}
+  .statgrid .l{font-size:11px;color:var(--muted)}
+  .rev{border-top:1px solid var(--line);padding:12px 0;font-size:14px}
+  .rev .q{font-weight:600;margin-bottom:4px}
+  .rev .a{font-size:13px}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);margin-right:6px}
+  .hide{display:none}
+  .footer{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}
+  label.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);cursor:pointer}
+  input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== MENU ===== -->
+  <div id="menu">
+    <h1>CPP-B級 問題演習</h1>
+    <div class="sub">全500問 / 全11章　— 認定テキスト準拠の対策問題</div>
+
+    <div class="card">
+      <div class="row between" style="margin-bottom:12px">
+        <strong>出題モード</strong>
+        <label class="chk"><input type="checkbox" id="shuffleChoices"> 選択肢シャッフル</label>
+      </div>
+      <div class="modeRow">
+        <button class="btn block" onclick="startRandom(20)">ランダム20問</button>
+        <button class="btn block" onclick="startRandom(50)">ランダム50問</button>
+      </div>
+      <div class="modeRow">
+        <button class="btn ghost block" id="reviewBtn" onclick="startReview()">間違えた問題を復習</button>
+        <button class="btn ghost block" id="flagBtn" onclick="startFlagged()">フラグ問題</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row between" style="margin-bottom:6px">
+        <strong>章別演習</strong>
+        <span class="meta" id="overallStat" style="font-size:12px;color:var(--muted)"></span>
+      </div>
+      <div class="chaplist" id="chapList"></div>
+    </div>
+
+    <div class="card">
+      <div class="row between">
+        <strong>学習データ</strong>
+        <button class="btn ghost" onclick="resetProgress()">リセット</button>
+      </div>
+      <div class="sub" style="margin:8px 0 0">正答率・履歴はこの端末のブラウザに保存されます。</div>
+    </div>
+    <div class="footer">非公式の学習用ツール / データはローカル保存（外部送信なし）</div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <div id="quiz" class="hide">
+    <div class="topbar">
+      <button class="btn ghost" style="padding:6px 12px" onclick="quitQuiz()">← 中断</button>
+      <span id="qProgress"></span>
+      <span id="qScore"></span>
+    </div>
+    <div class="pbar"><i id="pbarFill" style="width:0%"></i></div>
+    <div class="card">
+      <div class="row between" style="align-items:flex-start">
+        <div class="qmeta" id="qMeta"></div>
+        <button class="flagbtn" id="flagToggle" title="フラグ" onclick="toggleFlag()">⚑</button>
+      </div>
+      <div class="qtext" id="qText"></div>
+      <div id="choices"></div>
+      <div id="feedback"></div>
+      <button class="btn block hide" id="nextBtn" onclick="next()" style="margin-top:12px">次へ →</button>
+    </div>
+  </div>
+
+  <!-- ===== RESULT ===== -->
+  <div id="result" class="hide">
+    <div class="card">
+      <div class="score" id="rScore"></div>
+      <div class="scoreSub" id="rScoreSub"></div>
+      <div class="statgrid">
+        <div><div class="n" id="rCorrect"></div><div class="l">正解</div></div>
+        <div><div class="n" id="rWrong"></div><div class="l">不正解</div></div>
+        <div><div class="n" id="rTotal"></div><div class="l">問題数</div></div>
+      </div>
+      <div class="row">
+        <button class="btn block" onclick="retryWrong()" id="retryWrongBtn">間違いだけ再挑戦</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn ghost block" onclick="goMenu()">メニューに戻る</button>
+      </div>
+    </div>
+    <div class="card">
+      <strong>解説の振り返り</strong>
+      <div id="reviewList"></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="questions.js"></script>
+<script>
+const ALL = window.QUESTIONS || [];
+const LABELS = ["ア","イ","ウ","エ"];
+const LS_KEY = "cppQuizStatsV1";
+
+// ---- persistent stats ----
+function loadStats(){
+  try{ return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }catch(e){ return {}; }
+}
+function saveStats(s){ localStorage.setItem(LS_KEY, JSON.stringify(s)); }
+let stats = loadStats();
+// stats[id] = {seen, correct, wrong, flag, lastWrong}
+function qstat(id){ return stats[id] || (stats[id]={seen:0,correct:0,wrong:0,flag:false,lastWrong:false}); }
+
+// ---- session state ----
+let session = null; // {list:[q...], idx, answers:[], correctCount}
+
+function chapters(){
+  const m = {};
+  ALL.forEach(q=>{ (m[q.chapter]=m[q.chapter]||{n:q.chapter,title:q.chapterTitle,ids:[]}).ids.push(q.id); });
+  return Object.values(m).sort((a,b)=>a.n-b.n);
+}
+
+// ================= MENU =================
+function renderMenu(){
+  show("menu");
+  const chs = chapters();
+  let answeredTotal=0, correctTotal=0;
+  const el = document.getElementById("chapList");
+  el.innerHTML = "";
+  chs.forEach(c=>{
+    let seen=0, corr=0;
+    c.ids.forEach(id=>{ const s=qstat(id); seen+=s.seen>0?1:0; corr+=s.correct>0?1:0; });
+    answeredTotal+=seen; correctTotal+=corr;
+    const pct = c.ids.length? Math.round(seen/c.ids.length*100):0;
+    const b = document.createElement("button");
+    b.className="chap";
+    b.onclick=()=>startChapter(c.n);
+    b.innerHTML = `<div style="flex:1">
+        <div class="nm">第${c.n}章 ${c.title}</div>
+        <div class="meta">${c.ids.length}問 ・ 学習 ${seen}/${c.ids.length}</div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+      </div>
+      <div class="meta">→</div>`;
+    el.appendChild(b);
+  });
+  document.getElementById("overallStat").textContent = `学習済 ${answeredTotal}/${ALL.length}`;
+
+  const wrongCount = ALL.filter(q=>qstat(q.id).lastWrong).length;
+  const flagCount = ALL.filter(q=>qstat(q.id).flag).length;
+  const rb=document.getElementById("reviewBtn");
+  rb.textContent = `間違えた問題を復習 (${wrongCount})`;
+  rb.disabled = wrongCount===0; rb.style.opacity = wrongCount? 1:.5;
+  const fb=document.getElementById("flagBtn");
+  fb.textContent = `フラグ問題 (${flagCount})`;
+  fb.disabled = flagCount===0; fb.style.opacity = flagCount? 1:.5;
+}
+
+// ================= START MODES =================
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function beginSession(list){
+  if(!list.length){ return; }
+  session = {list, idx:0, answers:[], correctCount:0};
+  show("quiz");
+  renderQuestion();
+}
+function startChapter(n){
+  const list = ALL.filter(q=>q.chapter===n);
+  beginSession(list);
+}
+function startRandom(n){
+  beginSession(shuffle(ALL).slice(0,n));
+}
+function startReview(){
+  const list = ALL.filter(q=>qstat(q.id).lastWrong);
+  beginSession(shuffle(list));
+}
+function startFlagged(){
+  const list = ALL.filter(q=>qstat(q.id).flag);
+  beginSession(shuffle(list));
+}
+
+// ================= QUESTION =================
+function renderQuestion(){
+  const q = session.list[session.idx];
+  document.getElementById("qProgress").textContent = `問 ${session.idx+1} / ${session.list.length}`;
+  document.getElementById("qScore").textContent = `正解 ${session.correctCount}`;
+  document.getElementById("pbarFill").style.width = (session.idx/session.list.length*100)+"%";
+  document.getElementById("qMeta").textContent = `第${q.chapter}章 ${q.chapterTitle} ・ 問${q.id}`;
+  document.getElementById("qText").textContent = q.question;
+
+  const flagEl=document.getElementById("flagToggle");
+  flagEl.classList.toggle("on", !!qstat(q.id).flag);
+
+  // build choices (optionally shuffled)
+  let order = LABELS.slice();
+  if(document.getElementById("shuffleChoices").checked) order = shuffle(order);
+  const box = document.getElementById("choices");
+  box.innerHTML="";
+  order.forEach((lab,i)=>{
+    const btn=document.createElement("button");
+    btn.className="choice";
+    btn.innerHTML=`<span class="lab">${LABELS[i]}</span><span>${escapeHtml(q.choices[lab])}</span>`;
+    btn.dataset.orig=lab;
+    btn.onclick=()=>answer(lab, btn);
+    box.appendChild(btn);
+  });
+  document.getElementById("feedback").innerHTML="";
+  document.getElementById("nextBtn").classList.add("hide");
+}
+
+function answer(chosen, btn){
+  const q = session.list[session.idx];
+  const correct = (chosen === q.answer);
+  // disable all, mark
+  const btns=[...document.querySelectorAll("#choices .choice")];
+  btns.forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.orig===q.answer) b.classList.add("correct");
+    if(b===btn && !correct) b.classList.add("wrong");
+  });
+  // record
+  const s=qstat(q.id); s.seen++;
+  if(correct){ s.correct++; s.lastWrong=false; session.correctCount++; }
+  else{ s.wrong++; s.lastWrong=true; }
+  saveStats(stats);
+  session.answers.push({id:q.id, chosen, correct});
+
+  const fb=document.getElementById("feedback");
+  fb.className="feedback "+(correct?"ok":"ng");
+  fb.innerHTML=`<div class="ttl">${correct?"○ 正解":"× 不正解"}　正解：${q.answer}</div>${escapeHtml(q.explanation)}`;
+  document.getElementById("nextBtn").classList.remove("hide");
+  document.getElementById("qScore").textContent = `正解 ${session.correctCount}`;
+}
+
+function next(){
+  session.idx++;
+  if(session.idx >= session.list.length){ showResult(); }
+  else renderQuestion();
+}
+function toggleFlag(){
+  const q=session.list[session.idx];
+  const s=qstat(q.id); s.flag=!s.flag; saveStats(stats);
+  document.getElementById("flagToggle").classList.toggle("on", s.flag);
+}
+function quitQuiz(){ if(confirm("中断してメニューに戻りますか？")){ goMenu(); } }
+
+// ================= RESULT =================
+function showResult(){
+  show("result");
+  document.getElementById("pbarFill").style.width="100%";
+  const total=session.list.length, corr=session.correctCount, wrong=total-corr;
+  const pct=Math.round(corr/total*100);
+  document.getElementById("rScore").textContent=pct+"%";
+  document.getElementById("rScore").style.color = pct>=80?"var(--ok)":pct>=60?"var(--gold)":"var(--ng)";
+  document.getElementById("rScoreSub").textContent =
+     pct>=80?"合格ライン到達！この調子。":pct>=60?"あと一歩。間違いを復習しよう。":"基礎を解説で固めよう。";
+  document.getElementById("rCorrect").textContent=corr;
+  document.getElementById("rWrong").textContent=wrong;
+  document.getElementById("rTotal").textContent=total;
+
+  const wrongAnswers = session.answers.filter(a=>!a.correct);
+  document.getElementById("retryWrongBtn").style.display = wrongAnswers.length? "block":"none";
+
+  const rl=document.getElementById("reviewList");
+  rl.innerHTML="";
+  if(!wrongAnswers.length){ rl.innerHTML='<div class="rev">全問正解！復習項目はありません。</div>'; }
+  wrongAnswers.forEach(a=>{
+    const q=ALL.find(x=>x.id===a.id);
+    const d=document.createElement("div"); d.className="rev";
+    d.innerHTML=`<div class="q"><span class="tag">問${q.id}</span>${escapeHtml(q.question)}</div>
+      <div class="a"><span style="color:var(--ng)">あなた：${a.chosen}</span> ／ <span style="color:var(--ok)">正解：${q.answer}</span><br>
+      <span style="color:var(--muted)">${escapeHtml(q.explanation)}</span></div>`;
+    rl.appendChild(d);
+  });
+}
+function retryWrong(){
+  const ids = session.answers.filter(a=>!a.correct).map(a=>a.id);
+  beginSession(ALL.filter(q=>ids.includes(q.id)));
+}
+
+// ================= NAV / UTIL =================
+function goMenu(){ session=null; renderMenu(); window.scrollTo(0,0); }
+function show(id){ ["menu","quiz","result"].forEach(x=>document.getElementById(x).classList.toggle("hide", x!==id)); window.scrollTo(0,0); }
+function resetProgress(){ if(confirm("学習データ（正答率・フラグ・履歴）を全て消去しますか？")){ stats={}; saveStats(stats); renderMenu(); } }
+function escapeHtml(s){ return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+// ---- boot ----
+if(!ALL.length){ document.body.innerHTML='<div class="wrap"><div class="card">questions.js が読み込めません。index.html と同じフォルダに置いてください。</div></div>'; }
+else renderMenu();
+
+// ---- PWA: Service Worker 登録（オフライン対応）。file:// では無効 ----
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load", ()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+}
+</script>
+</body>
+</html>
